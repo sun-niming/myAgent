@@ -93,3 +93,6 @@ COMPRESSION_KEEP_RECENT = 4            # 保留最近 N 条消息不压缩
 # 流式输出开关（开启后智能体逐 token 输出，感知速度更快）
 # 要求 AgentScope >= v1.0 且模型 API 支持 SSE streaming
 STREAM_ENABLED = True
+
+# 持久化记忆文件路径（JSONL 格式；设为 None 则使用纯内存模式）
+MEMORY_FILE = os.path.join(PROJECT_ROOT, "memory.jsonl")
