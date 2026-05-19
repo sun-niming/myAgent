@@ -7,6 +7,24 @@ agent.py 运行时会从此文件导入配置，请勿在 agent.py 中硬编码�
 
 import os
 
+# 自动加载项目根目录下的 .env 文件（如果存在）
+# 优先级：已存在的环境变量 > .env 文件
+_DOTENV_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+if os.path.isfile(_DOTENV_PATH):
+    try:
+        with open(_DOTENV_PATH, "r", encoding="utf-8") as _f:
+            for _line in _f:
+                _line = _line.strip()
+                if _line and not _line.startswith("#") and "=" in _line:
+                    _key, _, _val = _line.partition("=")
+                    _key = _key.strip()
+                    _val = _val.strip().strip('"').strip("'")
+                    # 只在环境变量未设置时从 .env 读取
+                    if _key not in os.environ:
+                        os.environ[_key] = _val
+    except Exception:
+        pass  # .env 解析失败静默忽略
+
 # ╔══════════════════════════════════════════════════════════════════════════════╗
 # ║                                                                              ║
 # ║                         【模型与 API 配置区域】                               ║

@@ -1,6 +1,6 @@
 [project]
-# List of environment variables to be provided by each user to use the app.
-user_env = []
+# 用户必须提供的环境变量 —— Chainlit 启动时会要求输入（如果环境变量中不存在）
+user_env = ["OPENAI_API_KEY", "OPENAI_BASE_URL"]
 
 # Duration (in seconds) during which the session is saved when the connection is lost
 session_timeout = 3600
@@ -95,7 +95,10 @@ reaction_on_message_received = false
 
 [UI]
 # Name of the assistant.
-name = "Assistant"
+name = "AgentScope 智能体"
+
+# Description of the assistant. This is used for HTML tags.
+description = "文档生成 · 深度阅读 · 文件操作 · 技能扩展"
 
 # default_theme = "dark"
 
