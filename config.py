@@ -93,3 +93,8 @@ COMPRESSION_KEEP_RECENT = 4            # 保留最近 N 条消息不压缩
 # 流式输出开关（开启后智能体逐 token 输出，感知速度更快）
 # 要求 AgentScope >= v1.0 且模型 API 支持 SSE streaming
 STREAM_ENABLED = True
+
+# API 调用重试配置（防止网络抖动/限流导致会话中断）
+MAX_RETRIES = 3            # 最大重试次数
+RETRY_BACKOFF_BASE = 2.0   # 指数退避基数（秒），实际等待 = base ** attempt
+RETRYABLE_STATUSES = {429, 500, 502, 503, 504}  # 可重试的 HTTP 状态码

@@ -21,6 +21,7 @@ import json
 import os
 import re
 import sys
+import time
 from typing import Any
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -38,6 +39,9 @@ from config import (
     COMPRESSION_TRIGGER_THRESHOLD,
     COMPRESSION_KEEP_RECENT,
     STREAM_ENABLED,
+    MAX_RETRIES,
+    RETRY_BACKOFF_BASE,
+    RETRYABLE_STATUSES,
 )
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -253,6 +257,31 @@ class DeepReadingRAG:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 
+async def _call_agent_with_retry(
+    agent: "ReActAgent",
+    msg: "Msg",
+    max_retries: int = MAX_RETRIES,
+    backoff_base: float = RETRY_BACKOFF_BASE,
+) -> "Msg":
+    """调用 agent 并带指数退避重试，处理瞬态 API 故障。"""
+    last_exc: Exception | None = None
+    for attempt in range(max_retries + 1):
+        try:
+            return await agent(msg)
+        except Exception as exc:
+            last_exc = exc
+            if attempt == max_retries:
+                break
+            status = getattr(exc, "status_code", None)
+            if status is not None and status not in RETRYABLE_STATUSES:
+                raise
+            wait = backoff_base ** attempt
+            print(f"\n[WARN] Agent 调用失败 (尝试 {attempt + 1}/{max_retries + 1})，"
+                  f"{wait:.1f}s 后重试: {exc}")
+            await asyncio.sleep(wait)
+    raise last_exc  # type: ignore[misc]
+
+
 async def main() -> None:
     # ── 4.1 准备工作目录 ──
     os.makedirs(WORKSPACE_DIR, exist_ok=True)
@@ -441,7 +470,7 @@ async def main() -> None:
             break
 
         msg = Msg(name="user", role="user", content=user_input)
-        response = await agent(msg)
+        response = await _call_agent_with_retry(agent, msg)
         print(f"\n[智能体] {response.content}\n", flush=True)
 
     # ── 4.10 清理 MCP 连接 ──
