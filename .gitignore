@@ -22,6 +22,10 @@ credentials.json
 # Workspace (agent's sandbox)
 workspace/
 
+# Runtime data
+sessions/
+memory.jsonl
+
 # OS
 .DS_Store
 Thumbs.db
