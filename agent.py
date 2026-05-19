@@ -105,6 +105,12 @@ from agentscope.formatter import OpenAIChatFormatter
 from agentscope.memory import InMemoryMemory
 from agentscope.message import Msg
 from memory_backed import FileBackedMemory
+from session_manager import (
+    init_session_dir,
+    SessionLogger,
+    list_sessions,
+    load_session_as_conversation,
+)
 
 # v1.0+ 需要直接构造模型实例，以及新的 MCP client 类
 if _API_VERSION == "v1.0+":
@@ -299,6 +305,9 @@ async def _call_agent_with_retry(
 async def main() -> None:
     # ── 4.1 准备工作目录 ──
     os.makedirs(WORKSPACE_DIR, exist_ok=True)
+    init_session_dir(PROJECT_ROOT)
+    session_logger = SessionLogger()
+    print(f"[OK] 会话已启动: {session_logger.session_id}")
 
     # ── 4.2 AgentScope 全局初始化 ──
     if not MODEL_CONFIGS:
@@ -476,7 +485,8 @@ async def main() -> None:
     print("=" * 60)
 
     # ── 4.9 运行交互循环 ──
-    print("\n智能体已就绪。请在下方输入请求（输入 quit / exit / q 退出）：\n")
+    print("\n智能体已就绪。请在下方输入请求。")
+    print("  命令: /sessions (查看历史)  /load <id> (加载会话)  quit/exit/q (退出)\n")
     while True:
         try:
             user_input = input("[用户] ")
@@ -484,12 +494,34 @@ async def main() -> None:
             print("\n退出。")
             break
 
-        if user_input.strip().lower() in {"quit", "exit", "q"}:
+        stripped = user_input.strip()
+        lowered = stripped.lower()
+
+        if lowered in {"quit", "exit", "q"}:
             break
 
-        msg = Msg(name="user", role="user", content=user_input)
+        # 内置命令
+        if lowered == "/sessions":
+            print("\n[历史会话]\n" + list_sessions() + "\n")
+            continue
+        if lowered.startswith("/load"):
+            parts = stripped.split(maxsplit=1)
+            if len(parts) == 2:
+                result = load_session_as_conversation(parts[1])
+                print(f"\n{result}\n")
+            else:
+                print("\n用法: /load <session_id>\n")
+            continue
+
+        session_logger.log_turn("user", stripped)
+        msg = Msg(name="user", role="user", content=stripped)
         response = await _call_agent_with_retry(agent, msg)
-        print(f"\n[智能体] {response.content}\n", flush=True)
+        response_text = response.content if hasattr(response, "content") else str(response)
+        session_logger.log_turn("assistant", response_text)
+        print(f"\n[智能体] {response_text}\n", flush=True)
+
+    # 退出时打印会话摘要
+    print(f"\n{session_logger.get_summary()}")
 
     # ── 4.10 清理 MCP 连接 ──
     for client in mcp_clients:
