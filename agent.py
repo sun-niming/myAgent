@@ -96,7 +96,7 @@ except ImportError:
         raise SystemExit(1) from _e2
 
 from agentscope.agent import ReActAgent
-from agentscope.formatter import DeepSeekChatFormatter
+from agentscope.formatter import OpenAIChatFormatter
 from agentscope.memory import InMemoryMemory
 from agentscope.message import Msg
 
@@ -396,7 +396,7 @@ async def main() -> None:
             client_kwargs=_client_kwargs if _client_kwargs else None,
             generate_kwargs=_generate_kwargs,
         )
-        formatter = DeepSeekChatFormatter(
+        formatter = OpenAIChatFormatter(
             max_tokens=model_cfg.get("max_tokens")
         )
         agent_kwargs["model"] = model
@@ -404,7 +404,7 @@ async def main() -> None:
     else:
         # v0.1.x: 使用 model_config_name 由 init() 注册的配置解析
         agent_kwargs["model_config_name"] = MODEL_CONFIGS[0]["config_name"]
-        agent_kwargs["formatter"] = DeepSeekChatFormatter()
+        agent_kwargs["formatter"] = OpenAIChatFormatter()
 
     # 根据 API 版本传入正确的 toolkit 参数名
     agent_kwargs[_agent_toolkit_kwarg] = toolkit
