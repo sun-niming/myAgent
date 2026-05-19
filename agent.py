@@ -42,6 +42,7 @@ from config import (
     MAX_RETRIES,
     RETRY_BACKOFF_BASE,
     RETRYABLE_STATUSES,
+    MEMORY_FILE,
 )
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -103,6 +104,7 @@ from agentscope.agent import ReActAgent
 from agentscope.formatter import OpenAIChatFormatter
 from agentscope.memory import InMemoryMemory
 from agentscope.message import Msg
+from memory_backed import FileBackedMemory
 
 # v1.0+ 需要直接构造模型实例，以及新的 MCP client 类
 if _API_VERSION == "v1.0+":
@@ -402,7 +404,11 @@ async def main() -> None:
     agent_kwargs: dict[str, Any] = {
         "name": AGENT_NAME,
         "sys_prompt": SELF_CRITIQUE_PROMPT,
-        "memory": InMemoryMemory(),
+        "memory": (
+            FileBackedMemory(MEMORY_FILE)
+            if MEMORY_FILE
+            else InMemoryMemory()
+        ),
         "max_iters": MAX_ITERS,
     }
 

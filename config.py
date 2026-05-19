@@ -98,3 +98,6 @@ STREAM_ENABLED = True
 MAX_RETRIES = 3            # 最大重试次数
 RETRY_BACKOFF_BASE = 2.0   # 指数退避基数（秒），实际等待 = base ** attempt
 RETRYABLE_STATUSES = {429, 500, 502, 503, 504}  # 可重试的 HTTP 状态码
+
+# 持久化记忆文件路径（JSONL 格式；设为 None 则使用纯内存模式）
+MEMORY_FILE = os.path.join(PROJECT_ROOT, "memory.jsonl")
