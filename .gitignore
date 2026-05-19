@@ -1,0 +1,27 @@
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# Claude Code
+.claude/
+
+# Secrets (must never commit)
+.env
+*.secret
+credentials.json
+
+# Workspace (agent's sandbox)
+workspace/
+
+# OS
+.DS_Store
+Thumbs.db
