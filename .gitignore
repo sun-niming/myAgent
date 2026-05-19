@@ -26,6 +26,9 @@ workspace/
 sessions/
 memory.jsonl
 
+# Chainlit auto-generated
+.chainlit/translations/
+
 # OS
 .DS_Store
 Thumbs.db
